@@ -2,8 +2,9 @@ import sqlite3
 import csv
 import os
 
-DB_PATH = 'diabetes_tracker.db'
-CSV_PATH = 'Anuvaad_INDB_2024.11.csv'
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, 'diabetes_tracker.db')
+CSV_PATH = os.path.join(BASE_DIR, 'Anuvaad_INDB_2024.11.csv')
 
 def init_db():
     if os.path.exists(DB_PATH):
