@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { Users, LogOut, MessageSquare, ArrowLeft, Trash2 } from 'lucide-react'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:8000')
 
 export default function AdminDashboard() {
   const navigate = useNavigate()

@@ -4,7 +4,7 @@ import { ArrowLeft, Languages, Upload, FileText, Download, AlertTriangle } from 
 import { useLanguage } from '../context/LanguageContext'
 import axios from 'axios'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:8000')
 
 export default function TranslateReport() {
   const { language, t } = useLanguage()

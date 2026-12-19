@@ -19,7 +19,7 @@ load_dotenv()
 from fastapi.middleware.wsgi import WSGIMiddleware
 import sys
 
-app = FastAPI(title="Diabetes Prediction API")
+app = FastAPI(title="Diabetes Prediction API", root_path="/api")
 
 dia_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'DIA-3')
 if dia_path not in sys.path:

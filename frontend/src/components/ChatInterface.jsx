@@ -4,7 +4,7 @@ import { Send, Mic, Paperclip, Loader2, Image as ImageIcon, FileText } from 'luc
 import { useLanguage } from '../context/LanguageContext'
 
 // Backend URL based on env or default to localhost
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:8000')
 
 export default function ChatInterface({ session, onDataExtracted, onTriggerPrediction }) {
   const { language, t } = useLanguage()

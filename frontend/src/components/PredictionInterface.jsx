@@ -4,7 +4,7 @@ import { Activity, Thermometer, User, Droplet, Heart, Dna, FileDown, AlertTriang
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from 'recharts'
 import { useLanguage } from '../context/LanguageContext'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:8000')
 
 export default function PredictionInterface({ patientData, setPatientData, triggerPrediction, setTriggerPrediction }) {
   const { t, language } = useLanguage()
