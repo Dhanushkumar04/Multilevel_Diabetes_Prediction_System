@@ -8,6 +8,10 @@ import json
 app = Flask(__name__)
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'diabetes_tracker.db')
 
+if not os.path.exists(DB_PATH):
+    from init_db import init_db as init_tracker_db
+    init_tracker_db()
+
 def get_db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
