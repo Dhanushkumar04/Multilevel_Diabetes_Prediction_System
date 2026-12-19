@@ -1,0 +1,29 @@
+# Dependencies & virtual environments
+node_modules/
+backend/venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment variables & secrets
+.env
+backend/.env
+frontend/.env
+
+# Database & local artifacts
+*.db
+*.sqlite
+*.sqlite3
+
+# Build outputs
+dist/
+build/
+frontend/dist/
+
+# Logs & temporary files
+*.log
+api_test_out*.txt
+test_out.txt
+err.html
+response.bin

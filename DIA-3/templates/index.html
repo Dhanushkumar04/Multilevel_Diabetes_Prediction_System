@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetes Nutrition & Diet Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Setup Screen -->
+        <div id="setup-screen" class="screen active">
+            <div class="setup-container">
+                <div class="logo">
+                    <i class="fas fa-heart-pulse"></i>
+                    <h1>Diabetes Diet Tracker</h1>
+                    <p>Personalized nutrition for better HbA1c control</p>
+                </div>
+                <div class="setup-card">
+                    <h2>Create Your Profile</h2>
+                    <form id="setup-form">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="name" required placeholder="Enter your name">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Age (years)</label>
+                                <input type="number" id="age" required min="1" max="120" placeholder="25">
+                            </div>
+                            <div class="form-group">
+                                <label>Height (cm)</label>
+                                <input type="number" id="height" required min="50" max="250" placeholder="170">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Weight (kg)</label>
+                                <input type="number" id="weight" required min="10" max="300" step="0.1" placeholder="70">
+                            </div>
+                            <div class="form-group">
+                                <label>HbA1c (%)</label>
+                                <input type="number" id="hba1c" required min="3" max="20" step="0.1" placeholder="6.5">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-arrow-right"></i> Get My Plan
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div id="dashboard-screen" class="screen">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-brand">
+                    <i class="fas fa-heart-pulse"></i>
+                    <span>Diabetes Diet Tracker</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon" onclick="showDatePicker()" title="Select Date">
+                        <i class="fas fa-calendar"></i>
+                        <span id="current-date-display"></span>
+                    </button>
+                    <button class="btn-icon" onclick="showProfileModal()" title="Edit Profile">
+                        <i class="fas fa-user"></i>
+                    </button>
+                    <button class="btn-icon" onclick="showReportsModal()" title="Reports">
+                        <i class="fas fa-file-pdf"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="dashboard-container">
+                <!-- Left Sidebar - User Info -->
+                <aside class="sidebar">
+                    <div class="user-card">
+                        <div class="user-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <h3 id="user-name">User</h3>
+                        <div class="user-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Age</span>
+                                <span class="stat-value" id="user-age">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">BMI</span>
+                                <span class="stat-value" id="user-bmi">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">HbA1c</span>
+                                <span class="stat-value" id="user-hba1c">-</span>
+                            </div>
+                        </div>
+                        <div class="status-badge" id="hba1c-badge">
+                            <span id="hba1c-status">-</span>
+                        </div>
+                    </div>
+
+                    <div class="targets-card">
+                        <h4><i class="fas fa-bullseye"></i> Daily Targets</h4>
+                        <div class="target-item">
+                            <span class="target-label">Calories</span>
+                            <span class="target-value" id="target-calories">-</span>
+                        </div>
+                        <div class="target-item">
+                            <span class="target-label">Protein</span>
+                            <span class="target-value" id="target-protein">-</span>
+                        </div>
+                        <div class="target-item">
+                            <span class="target-label">Carbs</span>
+                            <span class="target-value" id="target-carbs">-</span>
+                        </div>
+                        <div class="target-item">
+                            <span class="target-label">Fat</span>
+                            <span class="target-value" id="target-fat">-</span>
+                        </div>
+                        <div class="target-item">
+                            <span class="target-label">Sugar Limit</span>
+                            <span class="target-value" id="target-sugar">-</span>
+                        </div>
+                        <div class="target-item">
+                            <span class="target-label">Fiber Target</span>
+                            <span class="target-value" id="target-fiber">-</span>
+                        </div>
+                    </div>
+
+                    <div class="adaptive-card" id="adaptive-card" style="display:none;">
+                        <div class="adaptive-header">
+                            <span class="adaptive-badge"><i class="fas fa-brain"></i> Adaptive Mode Active</span>
+                        </div>
+                        <p class="adaptive-subtitle">Targets adjusted based on your last 3 days</p>
+                        <div class="adaptive-feedback" id="adaptive-feedback"></div>
+                        <div class="adaptive-adjustments" id="adaptive-adjustments"></div>
+                    </div>
+                </aside>
+
+                <!-- Main Content -->
+                <main class="main-content">
+                    <!-- Alerts -->
+                    <div id="alerts-container"></div>
+
+                    <!-- Progress Section -->
+                    <div class="progress-section">
+                        <h3><i class="fas fa-chart-pie"></i> Today's Progress</h3>
+                        <div class="progress-grid">
+                            <div class="progress-card">
+                                <div class="progress-header">
+                                    <span class="progress-title">Calories</span>
+                                    <span class="progress-value" id="prog-cal-text">0 / 0</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="prog-cal-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-card">
+                                <div class="progress-header">
+                                    <span class="progress-title">Protein</span>
+                                    <span class="progress-value" id="prog-prot-text">0 / 0</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill protein" id="prog-prot-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-card">
+                                <div class="progress-header">
+                                    <span class="progress-title">Carbs</span>
+                                    <span class="progress-value" id="prog-carb-text">0 / 0</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill carbs" id="prog-carb-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-card">
+                                <div class="progress-header">
+                                    <span class="progress-title">Fat</span>
+                                    <span class="progress-value" id="prog-fat-text">0 / 0</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill fat" id="prog-fat-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-card">
+                                <div class="progress-header">
+                                    <span class="progress-title">Fiber</span>
+                                    <span class="progress-value" id="prog-fib-text">0 / 0</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill fiber" id="prog-fib-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-card">
+                                <div class="progress-header">
+                                    <span class="progress-title">Sugar</span>
+                                    <span class="progress-value" id="prog-sug-text">0 / 0</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill sugar" id="prog-sug-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Meals Section -->
+                    <div class="meals-section">
+                        <div class="meals-header">
+                            <h3><i class="fas fa-utensils"></i> Meals</h3>
+                            <div class="meals-header-actions">
+                                <span id="day-locked-badge" class="day-locked-badge" style="display:none;">
+                                    <i class="fas fa-lock"></i> Day Locked
+                                </span>
+                                <button class="btn-primary" id="add-food-btn" onclick="showAddFoodModal()">
+                                    <i class="fas fa-plus"></i> Add Food
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="meals-grid">
+                            <div class="meal-card" data-meal="Breakfast">
+                                <div class="meal-header">
+                                    <span class="meal-icon"><i class="fas fa-coffee"></i></span>
+                                    <span class="meal-title">Breakfast</span>
+                                    <span class="meal-calories" id="meal-cal-Breakfast">0 kcal</span>
+                                </div>
+                                <div class="meal-items" id="meal-items-Breakfast"></div>
+                            </div>
+                            <div class="meal-card" data-meal="Lunch">
+                                <div class="meal-header">
+                                    <span class="meal-icon"><i class="fas fa-bowl-food"></i></span>
+                                    <span class="meal-title">Lunch</span>
+                                    <span class="meal-calories" id="meal-cal-Lunch">0 kcal</span>
+                                </div>
+                                <div class="meal-items" id="meal-items-Lunch"></div>
+                            </div>
+                            <div class="meal-card" data-meal="Dinner">
+                                <div class="meal-header">
+                                    <span class="meal-icon"><i class="fas fa-moon"></i></span>
+                                    <span class="meal-title">Dinner</span>
+                                    <span class="meal-calories" id="meal-cal-Dinner">0 kcal</span>
+                                </div>
+                                <div class="meal-items" id="meal-items-Dinner"></div>
+                            </div>
+                            <div class="meal-card" data-meal="Snacks">
+                                <div class="meal-header">
+                                    <span class="meal-icon"><i class="fas fa-cookie-bite"></i></span>
+                                    <span class="meal-title">Snacks</span>
+                                    <span class="meal-calories" id="meal-cal-Snacks">0 kcal</span>
+                                </div>
+                                <div class="meal-items" id="meal-items-Snacks"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="submit-day-container">
+                            <button class="btn-submit-day" id="submit-day-btn" onclick="submitDay()">
+                                <i class="fas fa-check-circle"></i> Submit Day
+                            </button>
+                            <p class="submit-day-hint">Lock today's tracking and move to next day</p>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Food Modal -->
+    <div id="add-food-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus-circle"></i> Add Food</h3>
+                <button class="btn-close" onclick="closeAddFoodModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Meal Type</label>
+                    <select id="meal-type-select">
+                        <option value="Breakfast">Breakfast</option>
+                        <option value="Lunch">Lunch</option>
+                        <option value="Dinner">Dinner</option>
+                        <option value="Snacks">Snacks</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Search Food</label>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="food-search" placeholder="Type to search Indian foods..." autocomplete="off">
+                    </div>
+                    <div id="food-suggestions" class="suggestions-list"></div>
+                </div>
+                <div id="selected-food-info" class="selected-food-info" style="display:none;">
+                    <div class="food-info-header">
+                        <h4 id="selected-food-name"></h4>
+                        <span class="food-info-badge">per 100g</span>
+                    </div>
+                    <div class="food-info-grid">
+                        <div class="info-item"><span class="info-label">Calories</span><span class="info-value" id="info-cal"></span></div>
+                        <div class="info-item"><span class="info-label">Protein</span><span class="info-value" id="info-prot"></span></div>
+                        <div class="info-item"><span class="info-label">Carbs</span><span class="info-value" id="info-carb"></span></div>
+                        <div class="info-item"><span class="info-label">Fat</span><span class="info-value" id="info-fat"></span></div>
+                        <div class="info-item"><span class="info-label">Fiber</span><span class="info-value" id="info-fib"></span></div>
+                        <div class="info-item"><span class="info-label">Sugar</span><span class="info-value" id="info-sug"></span></div>
+                    </div>
+                    <div class="form-group quantity-group">
+                        <label>Quantity (grams)</label>
+                        <input type="number" id="food-quantity" value="100" min="1" max="1000">
+                    </div>
+                    <button class="btn-primary btn-full" onclick="addFoodToMeal()">
+                        <i class="fas fa-check"></i> Add to Meal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-edit"></i> Edit Profile</h3>
+                <button class="btn-close" onclick="closeProfileModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="profile-form">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="edit-name" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" id="edit-age" required min="1" max="120">
+                        </div>
+                        <div class="form-group">
+                            <label>Height (cm)</label>
+                            <input type="number" id="edit-height" required min="50" max="250">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Weight (kg)</label>
+                            <input type="number" id="edit-weight" required min="10" max="300" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>HbA1c (%)</label>
+                            <input type="number" id="edit-hba1c" required min="3" max="20" step="0.1">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary btn-full">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Modal -->
+    <div id="reports-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-alt"></i> Generate Report</h3>
+                <button class="btn-close" onclick="closeReportsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Report Type</label>
+                    <select id="report-type">
+                        <option value="daily">Daily Report</option>
+                        <option value="weekly">Weekly Report</option>
+                        <option value="monthly">Monthly Report</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="report-date">
+                </div>
+                <button class="btn-primary btn-full" onclick="generateReport()">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Date Picker Modal -->
+    <div id="date-modal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3>Select Date</h3>
+                <button class="btn-close" onclick="closeDateModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="date" id="date-picker" class="date-input">
+                <button class="btn-primary btn-full" onclick="changeDate()">
+                    <i class="fas fa-check"></i> Go
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+
