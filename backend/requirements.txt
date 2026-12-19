@@ -4,7 +4,7 @@ scikit-learn
 xgboost
 shap
 easyocr
-google-generativeai
+google-genai
 python-multipart
 supabase
 pydantic
