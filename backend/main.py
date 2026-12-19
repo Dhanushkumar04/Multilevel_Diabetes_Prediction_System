@@ -7,7 +7,6 @@ from database import init_db, get_db, User, ChatHistory
 import numpy as np
 import pandas as pd
 import joblib
-import shap
 import json
 import os
 from google import genai
